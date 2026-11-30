@@ -1,0 +1,120 @@
+diff a/key-debounce/PKGBUILD b/key-debounce/PKGBUILD
+--- a/key-debounce/PKGBUILD	1969-12-31 17:00:00.000000000 -0700
++++ b/key-debounce/PKGBUILD	1969-12-31 17:00:00.000000000 -0700
+@@ -0,0 +1,15 @@
++# Maintainer: Noa Body <noabody@archlinux.org>
++
++pkgname=key-debounce
++pkgver=1.0
++pkgrel=1
++pkgdesc="libinput mouse wheel debounce lua script."
++license=(GPL-3.0-only)
++arch=(any)
++source=(20-key-debounce.lua)
++depends=(libinput)
++sha256sums=('60d8cb9a552d473cfd139a26e3f3be386075915b035e85b008c6971845cb17ba')
++
++package() {
++  install -Dm644 20-key-debounce.lua -t "$pkgdir"/etc/libinput/plugins/
++}
+diff a/key-debounce/20-key-debounce.lua b/key-debounce/20-key-debounce.lua
+index e69de29..fa74c6d 100644
+--- a/key-debounce/20-key-debounce.lua	1969-12-31 17:00:00.000000000 -0700
++++ b/key-debounce/20-key-debounce.lua	1969-12-31 17:00:00.000000000 -0700
+@@ -0,0 +1,96 @@
++libinput:register({1})
++
++-- Tune these in microseconds (1000 us = 1 ms):
++local PRESS_DEBOUNCE_US   = 18000 -- 35ms: min time after a press before another press is valid
++local RELEASE_DEBOUNCE_US = 12000 -- 25ms: min time a key must stay held before release is valid (prevents 1->0->1 bounce)
++
++-- Per-device, per-key state: state[device][usage] = { pressed = bool, last_press = us, last_release = us }
++local dev_state = {}
++
++local function on_evdev_frame(device, frame, time)
++    local keys = dev_state[device]
++    if not keys then
++        keys = {}
++        dev_state[device] = keys
++    end
++
++    local drop_usages = {}
++    local modified = false
++
++    for _, event in ipairs(frame) do
++        -- Filter standard keyboard keys (0x01 to 0x2ff, excluding mouse buttons 0x110..0x11f)
++        local u = event.usage
++        local is_key = (u >= evdev.KEY_ESC and u < evdev.BTN_MISC) or (u >= evdev.KEY_OK and u <= 0x2ff)
++
++        if is_key then
++            local k = keys[u]
++            if not k then
++                k = { pressed = false, last_press = 0, last_release = 0 }
++                keys[u] = k
++            end
++
++            if event.value == 1 then
++                -- Key Down (Eager: pass immediately unless inside chatter window)
++                local since_press   = time - k.last_press
++                local since_release = time - k.last_release
++
++                if k.pressed
++                   or (k.last_press ~= 0 and since_press < PRESS_DEBOUNCE_US)
++                   or (k.last_release ~= 0 and since_release < PRESS_DEBOUNCE_US) then
++                    drop_usages[u] = true
++                    modified = true
++                else
++                    k.pressed = true
++                    k.last_press = time
++                end
++
++            elseif event.value == 0 then
++                -- Key Up
++                if not k.pressed then
++                    -- Orphaned release from a dropped bounce press: drop it
++                    drop_usages[u] = true
++                    modified = true
++                elseif (time - k.last_press) < RELEASE_DEBOUNCE_US then
++                    -- Contact bounce on initial strike (1 -> 0 in <25ms):
++                    -- Hold logical state down; if chatter sends another '1', it gets dropped above.
++                    -- Note: A real ultra-fast tap will stay held until the real '0' arrives,
++                    -- or if you want clean taps, adjust RELEASE_DEBOUNCE_US down to 10000-15000 (10-15ms).
++                    drop_usages[u] = true
++                    modified = true
++                else
++                    k.pressed = false
++                    k.last_release = time
++                end
++
++            elseif event.value == 2 then
++                -- Auto-repeat: only allow if key is logically pressed
++                if not k.pressed then
++                    drop_usages[u] = true
++                    modified = true
++                end
++            end
++        end
++    end
++
++    if not modified then
++        return nil
++    end
++
++    local filtered = {}
++    for _, event in ipairs(frame) do
++        if not drop_usages[event.usage] then
++            table.insert(filtered, event)
++        end
++    end
++
++    return filtered
++end
++
++libinput:connect("new-evdev-device", function(device)
++    local usages = device:usages()
++    -- Match actual keyboards (avoid mice with extra macro keys unless desired)
++    if usages[evdev.KEY_A] and usages[evdev.KEY_ENTER] then
++        dev_state[device] = {}
++        device:connect("evdev-frame", on_evdev_frame)
++    end
++end)
