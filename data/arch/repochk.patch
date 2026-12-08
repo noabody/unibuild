@@ -1,3 +1,4 @@
+# pth="$HOME"/.config/repochk ; mkdir -p "$pth" && jq -n --arg source "$HOME/Dev" --arg target "$HOME/pCloudDrive/alpm" --arg download "$HOME/Downloads" --arg lxc32 "my32bitbox" --argjson repo_depth 2 '{source: $source, target: $target, download: $download, lxc32: $lxc32, repo_depth: $repo_depth  }' > "$pth"/config.json
 diff a/repochk/PKGBUILD b/repochk/PKGBUILD
 --- a/repochk/PKGBUILD	1969-12-31 17:00:00.000000000 -0700
 +++ b/repochk/PKGBUILD	1969-12-31 17:00:00.000000000 -0700
@@ -32,17 +33,4 @@ diff a/repochk/PKGBUILD b/repochk/PKGBUILD
 +  cd "$srcdir"
 +  install -Dm755 "$pkgname" -t "$pkgdir"/usr/bin
 +  rm -f "$startdir"/master.tar.gz
-+}
-# ~/.config/repochk/config.json
-diff a/repochk/config.json b/repochk/config.json
-index e69de29..fa74c6d 100644
---- a/repochk/config.json	1969-12-31 17:00:00.000000000 -0700
-+++ b/repochk/config.json	1969-12-31 17:00:00.000000000 -0700
-@@ -0,0 +1,7 @@
-+{
-+  "source": "~/Dev",
-+  "target": "~/pCloudDrive/alpm",
-+  "download": "~/Downloads",
-+  "lxc32": "my32bitbox",
-+  "repo_depth": 2
 +}
