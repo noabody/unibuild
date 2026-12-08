@@ -33,3 +33,16 @@ diff a/repochk/PKGBUILD b/repochk/PKGBUILD
 +  install -Dm755 "$pkgname" -t "$pkgdir"/usr/bin
 +  rm -f "$startdir"/master.tar.gz
 +}
+# ~/.config/repochk/config.json
+diff a/repochk/config.json b/repochk/config.json
+index e69de29..fa74c6d 100644
+--- a/repochk/config.json	1969-12-31 17:00:00.000000000 -0700
++++ b/repochk/config.json	1969-12-31 17:00:00.000000000 -0700
+@@ -0,0 +1,7 @@
++{
++  "source": "~/Dev",
++  "target": "~/pCloudDrive/alpm",
++  "download": "~/Downloads",
++  "lxc32": "my32bitbox",
++  "repo_depth": 2
++}
