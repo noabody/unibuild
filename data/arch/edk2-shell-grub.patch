@@ -12,7 +12,7 @@ diff a/edk2-shell-grub/PKGBUILD b/edk2-shell-grub/PKGBUILD
 +arch=(any)
 +source=(42_edk2_shell)
 +depends=(bash edk2-shell grub)
-+sha256sums=('8a3977ba62d68da5f737159bc2847de22feb3036e8d170dc22079e0b2dd3dcc1')
++sha256sums=('483153a9cdd3a140fd45f08cf54fc59ec1af75e3de78847638f7a6ed08740e9d')
 +
 +package() {
 +  install -Dm755 42_edk2_shell -t "$pkgdir"/etc/grub.d/
@@ -21,7 +21,7 @@ diff a/edk2-shell-grub/42_edk2_shell b/edk2-shell-grub/42_edk2_shell
 index e69de29..fa74c6d 100644
 --- a/edk2-shell-grub/42_edk2_shell	1969-12-31 17:00:00.000000000 -0700
 +++ b/edk2-shell-grub/42_edk2_shell	1969-12-31 17:00:00.000000000 -0700
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,28 @@
 +#!/usr/bin/env bash
 +set -e
 +
@@ -43,6 +43,7 @@ index e69de29..fa74c6d 100644
 +    cat << MENU
 +if [ "\${grub_platform}" == "efi" ]; then
 +    menuentry "EDK2 UEFI Shell" ${CLASS} {
++        terminal_output console
 +        search --fs-uuid --no-floppy --set=root ${_GRUB_EDK2_HINTS_STRING} ${_GRUB_EDK2_FS_UUID}
 +        chainloader ${_GRUB_EDK2_REL_PATH}
 +    }
