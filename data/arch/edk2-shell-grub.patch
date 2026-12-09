@@ -1,0 +1,51 @@
+diff a/edk2-shell-grub/PKGBUILD b/edk2-shell-grub/PKGBUILD
+--- a/edk2-shell-grub/PKGBUILD	1969-12-31 17:00:00.000000000 -0700
++++ b/edk2-shell-grub/PKGBUILD	1969-12-31 17:00:00.000000000 -0700
+@@ -0,0 +1,15 @@
++# Maintainer: Noa Body <noabody@archlinux.org>
++
++pkgname=edk2-shell-grub
++pkgver=1.0
++pkgrel=1
++pkgdesc="GRUB menu entry to chain-load EDK2 UEFI Shell."
++license=(GPL-3.0-only)
++arch=(any)
++source=(42_edk2_shell)
++depends=(bash edk2-shell grub)
++sha256sums=('8a3977ba62d68da5f737159bc2847de22feb3036e8d170dc22079e0b2dd3dcc1')
++
++package() {
++  install -Dm755 42_edk2_shell -t "$pkgdir"/etc/grub.d/
++}
+diff a/edk2-shell-grub/42_edk2_shell b/edk2-shell-grub/42_edk2_shell
+index e69de29..fa74c6d 100644
+--- a/edk2-shell-grub/42_edk2_shell	1969-12-31 17:00:00.000000000 -0700
++++ b/edk2-shell-grub/42_edk2_shell	1969-12-31 17:00:00.000000000 -0700
+@@ -0,0 +1,27 @@
++#!/usr/bin/env bash
++set -e
++
++prefix="/usr"
++exec_prefix="${prefix}"
++datarootdir="/usr/share"
++datadir="${datarootdir}"
++
++. "${datadir}/grub/grub-mkconfig_lib"
++
++EDK2_SHELL_IMAGE="/usr/share/edk2-shell/x64/Shell_Full.efi"
++CLASS="--class efi --class tool"
++
++if [ -e "${EDK2_SHELL_IMAGE}" ] && is_path_readable_by_grub "${EDK2_SHELL_IMAGE}" ; then
++    echo "Found EDK2 UEFI Shell EFI image: ${EDK2_SHELL_IMAGE}" >&2
++    _GRUB_EDK2_HINTS_STRING="$(${grub_probe} --target=hints_string "${EDK2_SHELL_IMAGE}")"
++    _GRUB_EDK2_FS_UUID="$(${grub_probe} --target=fs_uuid "${EDK2_SHELL_IMAGE}")"
++    _GRUB_EDK2_REL_PATH="$(make_system_path_relative_to_its_root "${EDK2_SHELL_IMAGE}")"
++    cat << MENU
++if [ "\${grub_platform}" == "efi" ]; then
++    menuentry "EDK2 UEFI Shell" ${CLASS} {
++        search --fs-uuid --no-floppy --set=root ${_GRUB_EDK2_HINTS_STRING} ${_GRUB_EDK2_FS_UUID}
++        chainloader ${_GRUB_EDK2_REL_PATH}
++    }
++fi
++MENU
++fi
