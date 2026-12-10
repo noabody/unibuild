@@ -1,0 +1,60 @@
+diff a/opencore-shell-grub/PKGBUILD b/opencore-shell-grub/PKGBUILD
+--- a/opencore-shell-grub/PKGBUILD	1969-12-31 17:00:00.000000000 -0700
++++ b/opencore-shell-grub/PKGBUILD	1969-12-31 17:00:00.000000000 -0700
+@@ -0,0 +1,23 @@
++# Maintainer: Noa Body <noabody@archlinux.org>
++
++pkgname=opencore-shell-grub
++pkgver=1.0.8
++pkgrel=1
++pkgdesc="GRUB menu entry to chain-load OpenCore UEFI Shell."
++license=(BSD-3-Clause)
++arch=(x86_64)
++noextract=(OpenCore-"$pkgver"-RELEASE.zip)
++source=(https://github.com/acidanthera/OpenCorePkg/releases/download/1.0.8/OpenCore-"$pkgver"-RELEASE.zip
++        42_opencore_shell)
++depends=(bash grub)
++sha256sums=('2011e8b7216ecb2645d97ea710df965947edd406846e92050b9bc4190be6d27b'
++            '62e23fff21c9d501cc35503089f584f1aa77a82ff624ab72ad4cda9f810c371f')
++
++prepare() {
++  bsdtar -xf OpenCore-"$pkgver"-RELEASE.zip --strip-components=4 "X64/*/OpenShell.efi"
++}
++
++package() {
++  install -Dm644 OpenShell.efi -t "$pkgdir"/usr/share/opencore-shell/
++  install -Dm755 42_opencore_shell -t "$pkgdir"/etc/grub.d/
++}
+diff a/opencore-shell-grub/42_opencore_shell b/opencore-shell-grub/42_opencore_shell
+index e69de29..fa74c6d 100644
+--- a/opencore-shell-grub/42_opencore_shell	1969-12-31 17:00:00.000000000 -0700
++++ b/opencore-shell-grub/42_opencore_shell	1969-12-31 17:00:00.000000000 -0700
+@@ -0,0 +1,28 @@
++#!/usr/bin/env bash
++set -e
++
++prefix="/usr"
++exec_prefix="${prefix}"
++datarootdir="/usr/share"
++datadir="${datarootdir}"
++
++. "${datadir}/grub/grub-mkconfig_lib"
++
++OPENCORE_SHELL_IMAGE="/usr/share/opencore-shell/OpenShell.efi"
++CLASS="--class efi --class tool"
++
++if [ -e "${OPENCORE_SHELL_IMAGE}" ] && is_path_readable_by_grub "${OPENCORE_SHELL_IMAGE}" ; then
++    echo "Found OpenCore UEFI Shell EFI image: ${OPENCORE_SHELL_IMAGE}" >&2
++    _GRUB_OPENCORE_HINTS_STRING="$(${grub_probe} --target=hints_string "${OPENCORE_SHELL_IMAGE}")"
++    _GRUB_OPENCORE_SHELL_FS_UUID="$(${grub_probe} --target=fs_uuid "${OPENCORE_SHELL_IMAGE}")"
++    _GRUB_OPENCORE_SHELL_REL_PATH="$(make_system_path_relative_to_its_root "${OPENCORE_SHELL_IMAGE}")"
++    cat << MENU
++if [ "\${grub_platform}" == "efi" ]; then
++    menuentry "OPENCORE UEFI Shell" ${CLASS} {
++        terminal_output console
++        search --fs-uuid --no-floppy --set=root ${_GRUB_OPENCORE_HINTS_STRING} ${_GRUB_OPENCORE_SHELL_FS_UUID}
++        chainloader ${_GRUB_OPENCORE_SHELL_REL_PATH}
++    }
++fi
++MENU
++fi
