@@ -15,7 +15,7 @@ diff a/opencore-shell-grub/PKGBUILD b/opencore-shell-grub/PKGBUILD
 +        42_opencore_shell)
 +depends=(bash grub)
 +sha256sums=('2011e8b7216ecb2645d97ea710df965947edd406846e92050b9bc4190be6d27b'
-+            '62e23fff21c9d501cc35503089f584f1aa77a82ff624ab72ad4cda9f810c371f')
++            '25cb6176d8ea3829f4562abdfce13010954f48fdbbd5852067875f91f41735f8')
 +
 +prepare() {
 +  bsdtar -xf OpenCore-"$pkgver"-RELEASE.zip --strip-components=4 "X64/*/OpenShell.efi"
@@ -50,7 +50,7 @@ index e69de29..fa74c6d 100644
 +    _GRUB_OPENCORE_SHELL_REL_PATH="$(make_system_path_relative_to_its_root "${OPENCORE_SHELL_IMAGE}")"
 +    cat << MENU
 +if [ "\${grub_platform}" == "efi" ]; then
-+    menuentry "OPENCORE UEFI Shell" ${CLASS} {
++    menuentry "OpenCore UEFI Shell" ${CLASS} {
 +        terminal_output console
 +        search --fs-uuid --no-floppy --set=root ${_GRUB_OPENCORE_HINTS_STRING} ${_GRUB_OPENCORE_SHELL_FS_UUID}
 +        chainloader ${_GRUB_OPENCORE_SHELL_REL_PATH}
