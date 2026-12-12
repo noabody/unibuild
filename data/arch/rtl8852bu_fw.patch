@@ -1,0 +1,22 @@
+diff a/rtl8852bu_fw/PKGBUILD b/rtl8852bu_fw/PKGBUILD
+--- a/rtl8852bu_fw/PKGBUILD	1969-12-31 17:00:00.000000000 -0700
++++ b/rtl8852bu_fw/PKGBUILD	1969-12-31 17:00:00.000000000 -0700
+@@ -0,0 +1,18 @@
++# Maintainer: Noa Body <noabody@archlinux.org>
++
++pkgname=rtl8852bu_fw
++pkgver=18.4045.0.3024
++pkgrel=1
++pkgdesc="RTL8852BU LMP 14 firmware."
++arch=('any')
++license=('unknown')
++source=(https://catalog.s.download.windowsupdate.com/d/msdownload/update/driver/drvs/2026/11/231c8bd6-c933-48e5-a5dc-34dd9889614e_d17f380c3b6c6b770dba5110438fcaac13a46f5c.cab)
++sha256sums=('a98fe0092b7a1a82a2efaa2fa4add43fa564d15ad151da11c2d46c176ed06f3d')
++
++pkgver() {
++  grep -Pio "driverver.*\b.*\d+\.[[:alnum:]\.]+" rtkbtfilter.inf | grep -Pio '\d+\.[[:alnum:]\.]+'
++}
++
++package() {
++  install -Dm644 rtl8852b_mp_chip_new.dat "$pkgdir"/usr/lib/firmware/rtl_bt/"$pkgname".bin
++}
