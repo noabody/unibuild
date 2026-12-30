@@ -1,7 +1,7 @@
 diff a/google-chrome/PKGBUILD b/google-chrome/PKGBUILD
 --- a/google-chrome/PKGBUILD  1969-12-31 17:00:00.000000000 -0700
 +++ b/google-chrome/PKGBUILD  1969-12-31 17:00:00.000000000 -0700
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,50 @@
 +# Maintainer: Noa Body <noabody@archlinux.org>
 +
 +pkgname=google-chrome
@@ -43,10 +43,7 @@ diff a/google-chrome/PKGBUILD b/google-chrome/PKGBUILD
 +  done
 +
 +  # Fix the Chrome desktop entry
-+  sed -i \
-+    -e "/Exec=/i\StartupWMClass=Google-chrome" \
-+    -e "s/x-scheme-handler\/ftp;\?//g" \
-+    "$pkgdir"/usr/share/applications/google-chrome.desktop
++  sed -i '/Exec=/i\StartupWMClass=Google-chrome' "$pkgdir"/usr/share/applications/google-chrome.desktop
 +
 +  # Remove the Debian Cron job, duplicate product logos and menu directory
 +  rm -r \
