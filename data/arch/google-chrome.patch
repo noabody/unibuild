@@ -1,0 +1,92 @@
+diff a/google-chrome/PKGBUILD b/google-chrome/PKGBUILD
+--- a/google-chrome/PKGBUILD  1969-12-31 17:00:00.000000000 -0700
++++ b/google-chrome/PKGBUILD  1969-12-31 17:00:00.000000000 -0700
+@@ -0,0 +1,53 @@
++# Maintainer: Noa Body <noabody@archlinux.org>
++
++pkgname=google-chrome
++pkgver=159.0.8154.112
++pkgrel=1
++pkgdesc='The popular web browser by Google (Stable Channel)'
++arch=(x86_64)
++url=https://www.google.com/chrome
++license=(custom:chrome)
++depends=(alsa-lib gtk3 libcups libxss libxtst nss ttf-liberation xdg-utils)
++optdepends=(
++  'pipewire: WebRTC desktop sharing under Wayland'
++  'kdialog: for file dialogs in KDE'
++  'gnome-keyring: for storing passwords in GNOME keyring'
++  'kwallet: for storing passwords in KWallet'
++)
++options=(!emptydirs !strip)
++install="$pkgname".install
++_channel=stable
++source=(https://dl.google.com/linux/direct/google-chrome-"$_channel"_current_amd64.deb
++        google-chrome-"$_channel.sh")
++sha256sums=('SKIP'
++            '04e973a4c359a87ef63871ec8726e08fabe9919c60f972d5ca6f56f80a2939ed')
++
++pkgver() {
++  tar -xf control.tar.xz './control' --to-command="grep -Pio '(?<=Version: )[\d\.]+'"
++}
++
++package() {
++  bsdtar -xf data.tar.xz -C "$pkgdir"/
++
++  # Launcher
++  install -m755 google-chrome-$_channel.sh "$pkgdir"/usr/bin/google-chrome-$_channel
++
++  # Icons
++  for i in 16x16 24x24 32x32 48x48 64x64 128x128 256x256; do
++    install -Dm644 "$pkgdir"/opt/google/chrome/product_logo_${i/x*/}.png \
++      "$pkgdir"/usr/share/icons/hicolor/$i/apps/google-chrome.png
++  done
++
++  # Fix the Chrome desktop entry
++  sed -i \
++    -e "/Exec=/i\StartupWMClass=Google-chrome" \
++    -e "s/x-scheme-handler\/ftp;\?//g" \
++    "$pkgdir"/usr/share/applications/google-chrome.desktop
++
++  # Remove the Debian Cron job, duplicate product logos and menu directory
++  rm -r \
++    "$pkgdir"/etc/cron.daily/ \
++    "$pkgdir"/opt/google/chrome/cron/ \
++    "$pkgdir"/opt/google/chrome/product_logo_*.png
++  rm -rf "$srcdir" "$startdir"/google-chrome-stable_current_amd64.deb
++}
+diff a/google-chrome/google-chrome-stable.sh b/google-chrome/google-chrome-stable.sh
+index e69de29..fa74c6d 100644
+--- a/google-chrome/google-chrome-stable.sh  1969-12-31 17:00:00.000000000 -0700
++++ b/google-chrome/google-chrome-stable.sh  1969-12-31 17:00:00.000000000 -0700
+@@ -0,0 +1,11 @@
++#!/bin/bash
++
++XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-~/.config}
++
++# Allow users to override command-line options
++if [[ -f $XDG_CONFIG_HOME/chrome-flags.conf ]]; then
++    CHROME_USER_FLAGS="$(grep -v '^#' $XDG_CONFIG_HOME/chrome-flags.conf)"
++fi
++
++# Launch
++exec /opt/google/chrome/google-chrome $CHROME_USER_FLAGS "$@"
+diff a/google-chrome/google-chrome.install b/google-chrome/google-chrome.install
+index e69de29..fa74c6d 100644
+--- a/google-chrome/google-chrome.install  1969-12-31 17:00:00.000000000 -0700
++++ b/google-chrome/google-chrome.install  1969-12-31 17:00:00.000000000 -0700
+@@ -0,0 +1,14 @@
++# Colored makepkg-like functions
++note() {
++    printf "${_blue}==>${_yellow} NOTE:${_bold} %s${_all_off}\n" "$1"
++}
++
++_all_off="$(tput sgr0)"
++_bold="${_all_off}$(tput bold)"
++_blue="${_bold}$(tput setaf 4)"
++_yellow="${_bold}$(tput setaf 3)"
++
++post_install() {
++    note "Custom flags should be put directly in: ~/.config/chrome-flags.conf"
++    note "The launcher is called: 'google-chrome-stable'"
++}
